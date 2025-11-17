@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Abstract Factory - Payment System</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    .card { border: 1px solid #ccc; padding: 20px; margin: 10px 0; border-radius: 8px; }
+    select, button { padding: 8px; margin-top: 10px; }
+    #output { margin-top: 20px; padding: 15px; background: #f4f4f4; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Food Delivery App - Payment Factory Demo</h1>
+  <div class="card">
+    <label for="factorySelect">Choose Payment Method:</label><br>
+    <select id="factorySelect">
+      <option value="upi">UPI</option>
+      <option value="wallet">Wallet</option>
+      <option value="cod">Cash on Delivery</option>
+      <option value="credit">Credit Card</option>
+    </select>
+    <br><br>
+    <button onclick="checkout()">Checkout ₹500</button>
+    <button onclick="refund()">Refund ₹100</button>
+  </div>
+
+  <div id="output">👉 Select a payment method and perform an action.</div>
+
+  <script>
+    // --- Product Interfaces (simulated via classes) ---
+    class Payment {
+      pay(amount) { throw "Not implemented"; }
+    }
+    class Refund {
+      refund(amount) { throw "Not implemented"; }
+    }
+
+    // --- Concrete Products ---
+    class UpiPayment extends Payment {
+      pay(amount) { return Paid ₹${amount} using UPI.; }
+    }
+    class UpiRefund extends Refund {
+      refund(amount) { return Refunded ₹${amount} back to UPI account.; }
+    }
+
+    class WalletPayment extends Payment {
+      pay(amount) { return Paid ₹${amount} using Wallet.; }
+    }
+    class WalletRefund extends Refund {
+      refund(amount) { return Refunded ₹${amount} to Wallet balance.; }
+    }
+
+    class CodPayment extends Payment {
+      pay(amount) { return Cash on Delivery of ₹${amount}.; }
+    }
+    class CodRefund extends Refund {
+      refund(amount) { return COD refund of ₹${amount} processed manually.; }
+    }
+
+    class CreditCardPayment extends Payment {
+      pay(amount) { return Paid ₹${amount} using Credit Card.; }
+    }
+    class CreditCardRefund extends Refund {
+      refund(amount) { return Refunded ₹${amount} to Credit Card.; }
+    }
+
+    // --- Abstract Factory ---
+    class PaymentFactory {
+      createPayment() {}
+      createRefund() {}
+    }
+
+    // --- Concrete Factories ---
+    class UpiPaymentFactory extends PaymentFactory {
+      createPayment() { return new UpiPayment(); }
+      createRefund() { return new UpiRefund(); }
+    }
+    class WalletPaymentFactory extends PaymentFactory {
+      createPayment() { return new WalletPayment(); }
+      createRefund() { return new WalletRefund(); }
+    }
+    class CodPaymentFactory extends PaymentFactory {
+      createPayment() { return new CodPayment(); }
+      createRefund() { return new CodRefund(); }
+    }
+    class CreditCardPaymentFactory extends PaymentFactory {
+      createPayment() { return new CreditCardPayment(); }
+      createRefund() { return new CreditCardRefund(); }
+    }
+
+    // --- Factory Producer ---
+    function getFactory(type) {
+      switch(type) {
+        case "upi": return new UpiPaymentFactory();
+        case "wallet": return new WalletPaymentFactory();
+        case "cod": return new CodPaymentFactory();
+        case "credit": return new CreditCardPaymentFactory();
+        default: throw "Unknown payment type";
+      }
+    }
+
+    // --- Client Code ---
+    let currentFactory = getFactory("upi"); // default
+
+    document.getElementById("factorySelect").addEventListener("change", function() {
+      currentFactory = getFactory(this.value);
+      document.getElementById("output").innerText = 👉 Switched to ${this.value.toUpperCase()} Factory.;
+    });
+
+    function checkout() {
+      const payment = currentFactory.createPayment();
+      document.getElementById("output").innerText = payment.pay(500);
+    }
+
+    function refund() {
+      const refund = currentFactory.createRefund();
+      document.getElementById("output").innerText = refund.refund(100);
+    }
+  </script>
+</body>
+</html>
